@@ -1,0 +1,30 @@
+
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Compile EXE
+        shell: cmd
+        run: |
+          cl /nologo /std:c++17 /EHsc /O2 /DUNICODE /D_UNICODE MasumPCOptimizer_GUI.cpp /link /SUBSYSTEM:WINDOWS comctl32.lib powrprof.lib winmm.lib advapi32.lib /OUT:MasumPCOptimizer.exe
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: MasumPCOptimizer-Windows10-x64
+          path: MasumPCOptimizer.exe
